@@ -2103,6 +2103,74 @@ body:has(.admin-root) {
   }
 }
 
+/* mode view (read-only) */
+.admin-root .adm-price-cell {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adm-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-root .adm-price-cell.adm-price-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .adm-price-label {
+  font-weight: 700;
+}
+
+.admin-root .adm-price-strong {
+  font-weight: 800;
+}
+
+.admin-root .adm-price-empty {
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.admin-root .adm-price-row.is-inactive .adm-price-cell {
+  opacity: 0.55;
+}
+
+.admin-root .adm-price-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-root .adm-price-badge.is-on {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.admin-root .adm-price-badge.is-off {
+  background: var(--adm-soft);
+  color: var(--adm-ink2);
+}
+
+.admin-root .adm-price-row.is-editing {
+  background: #fbfcfe;
+  box-shadow: inset 0 0 0 1px var(--adm-line);
+}
+
+.admin-root .adm-price-icon.is-save {
+  background: var(--adm-ink);
+  color: #fff;
+}
+
+.admin-root .adm-price-icon.is-save:hover:not(:disabled) {
+  background: #000;
+  color: #fff;
+}
+
 @media (max-width: 640px) {
   .admin-root .adm-price-head {
     display: none;

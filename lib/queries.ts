@@ -237,15 +237,20 @@ export async function addProductItem(input: { productId: string; label: string; 
     .limit(1)
     .maybeSingle();
   const position = ((last?.position as number | undefined) ?? -1) + 1;
-  const { error } = await supabase.from("product_items").insert({
-    product_id: input.productId,
-    label: input.label,
-    value: input.value,
-    price: input.price,
-    position,
-    active: true,
-  });
-  return !error;
+  const { data, error } = await supabase
+    .from("product_items")
+    .insert({
+      product_id: input.productId,
+      label: input.label,
+      value: input.value,
+      price: input.price,
+      position,
+      active: true,
+    })
+    .select("id, product_id, label, value, price, position, active")
+    .single();
+  if (error || !data) return null;
+  return data as DbItem;
 }
 
 export async function deleteProductItem(id: string) {

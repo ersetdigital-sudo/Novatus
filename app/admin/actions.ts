@@ -10,6 +10,7 @@ import {
   setOrderStatus,
   updateProduct,
 } from "@/lib/queries";
+import type { DbItem } from "@/lib/queries";
 
 export async function logoutAction() {
   await signOut();
@@ -77,22 +78,22 @@ export async function addItem(input: {
   label: string;
   value: number | null;
   price: number;
-}): Promise<{ ok: boolean; message: string }> {
+}): Promise<{ ok: boolean; message: string; item?: DbItem }> {
   if (!input.productId) return { ok: false, message: "Produk tidak valid." };
   if (!validAmount(input.price, true)) return { ok: false, message: "Harga tidak valid." };
   if (input.value !== null && !Number.isFinite(input.value)) return { ok: false, message: "Nominal tidak valid." };
 
-  const ok = await addProductItem({
+  const item = await addProductItem({
     productId: input.productId,
     label: input.label.trim(),
     value: input.value,
     price: input.price,
   });
-  if (!ok) return { ok: false, message: "Gagal menambah nominal." };
+  if (!item) return { ok: false, message: "Gagal menambah nominal." };
 
   updateTag("novatus-services");
   revalidatePath("/admin/produk");
-  return { ok: true, message: "Nominal ditambahkan." };
+  return { ok: true, message: "Nominal ditambahkan.", item };
 }
 
 export async function deleteItem(id: string): Promise<{ ok: boolean; message: string }> {
