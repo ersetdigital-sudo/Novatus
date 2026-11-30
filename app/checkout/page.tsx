@@ -127,9 +127,21 @@ export default function CheckoutPage() {
                         className={`opt flex items-center justify-between ${pm?.id === method.id ? "on" : ""}`}
                         onClick={() => setPm(method)}
                       >
-                        <span>
-                          <b className="block text-sm">{method.n}</b>
-                          <span className="text-xs text-[#6B6A63]">{method.d || (method.fee ? `Biaya ${rp(method.fee)}` : "Tanpa biaya")}</span>
+                        <span className="flex items-center gap-3">
+                          {method.id === "qris" ? (
+                            <img
+                              src="/img/qris-logo.svg"
+                              alt=""
+                              width={64}
+                              height={24}
+                              className="h-6 w-auto shrink-0"
+                              draggable={false}
+                            />
+                          ) : null}
+                          <span>
+                            <b className="block text-sm">{method.n}</b>
+                            <span className="text-xs text-[#6B6A63]">{method.d || (method.fee ? `Biaya ${rp(method.fee)}` : "Tanpa biaya")}</span>
+                          </span>
                         </span>
                         <span
                           className="w-5 h-5 rounded-full border-2 border-[#CFCBBE]"
