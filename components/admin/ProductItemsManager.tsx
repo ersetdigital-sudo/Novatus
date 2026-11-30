@@ -7,20 +7,30 @@ import { addItem, deleteItem, saveItem } from "@/app/admin/actions";
 import { useToast } from "./ToastProvider";
 import type { DbItem, DbProduct } from "@/lib/queries";
 
-const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s));
+// Format angka gaya Indonesia: 11500 -> "11.500"
+function fmt(s: string) {
+  const digits = s.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+// "11.500" -> 11500, "" -> null
+function toNum(s: string): number | null {
+  const digits = s.replace(/\D/g, "");
+  return digits === "" ? null : Number(digits);
+}
 
 function PriceRow({ item }: { item: DbItem }) {
   const toast = useToast();
   const router = useRouter();
   const [label, setLabel] = useState(item.label ?? "");
-  const [value, setValue] = useState(item.value == null ? "" : String(item.value));
-  const [price, setPrice] = useState(String(item.price));
+  const [value, setValue] = useState(item.value == null ? "" : fmt(String(item.value)));
+  const [price, setPrice] = useState(fmt(String(item.price)));
   const [active, setActive] = useState(item.active);
   const [pending, start] = useTransition();
 
   const save = () =>
     start(async () => {
-      const res = await saveItem({ id: item.id, label, value: numOrNull(value), price: Number(price), active });
+      const res = await saveItem({ id: item.id, label, value: toNum(value), price: toNum(price) ?? 0, active });
       if (res.ok) {
         toast.success(res.message);
         router.refresh();
@@ -49,14 +59,14 @@ function PriceRow({ item }: { item: DbItem }) {
         className="adm-price-input adm-price-num"
         inputMode="numeric"
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => setValue(fmt(e.target.value))}
         placeholder="—"
       />
       <input
         className="adm-price-input adm-price-num"
         inputMode="numeric"
         value={price}
-        onChange={(e) => setPrice(e.target.value)}
+        onChange={(e) => setPrice(fmt(e.target.value))}
         placeholder="0"
       />
       <label className="adm-price-status" title="Tampilkan item ini">
@@ -64,7 +74,14 @@ function PriceRow({ item }: { item: DbItem }) {
         <span>{active ? "Aktif" : "Off"}</span>
       </label>
       <div className="adm-price-actions">
-        <button type="button" className="adm-price-icon" onClick={save} disabled={pending} aria-label="Simpan" title="Simpan">
+        <button
+          type="button"
+          className="adm-price-icon"
+          onClick={save}
+          disabled={pending || price.trim() === ""}
+          aria-label="Simpan"
+          title="Simpan"
+        >
           {pending ? <Loader2 size={16} className="adm-spin" /> : <Check size={16} />}
         </button>
         <button type="button" className="adm-price-icon is-danger" onClick={remove} disabled={pending} aria-label="Hapus" title="Hapus">
@@ -86,7 +103,7 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
 
   const add = () =>
     start(async () => {
-      const res = await addItem({ productId: product.id, label, value: numOrNull(value), price: Number(price) });
+      const res = await addItem({ productId: product.id, label, value: toNum(value), price: toNum(price) ?? 0 });
       if (res.ok) {
         toast.success(res.message);
         setLabel("");
@@ -111,8 +128,8 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
           <div className="adm-price-table">
             <div className="adm-price-head">
               <span>Label</span>
-              <span className="adm-price-num">Nominal</span>
-              <span className="adm-price-num">Harga</span>
+              <span className="adm-price-num">Nominal (Rp)</span>
+              <span className="adm-price-num">Harga (Rp)</span>
               <span>Status</span>
               <span style={{ textAlign: "right" }}>Aksi</span>
             </div>
@@ -126,8 +143,7 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
             ) : (
               items.map((item) => <PriceRow key={item.id} item={item} />)
             )}
-
-            </div>
+          </div>
 
           <div className="adm-price-add">
             <input className="adm-price-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label baru" />
@@ -135,14 +151,14 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
               className="adm-price-input adm-price-num"
               inputMode="numeric"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onChange={(e) => setValue(fmt(e.target.value))}
               placeholder="—"
             />
             <input
               className="adm-price-input adm-price-num"
               inputMode="numeric"
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              onChange={(e) => setPrice(fmt(e.target.value))}
               placeholder="0"
             />
             <button type="button" className="adm-btn adm-btn-sm" onClick={add} disabled={pending || price.trim() === ""}>
