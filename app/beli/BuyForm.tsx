@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Breadcrumb from "@/components/Breadcrumb";
 import Icon from "@/components/Icon";
 import Steps from "@/components/Steps";
 import { SVC, rp, setOrder, type Order, type Service } from "@/lib/novatus";
@@ -112,6 +113,7 @@ export default function BuyForm({
 
   return (
     <main className="max-w-6xl mx-auto px-5 py-8">
+      <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: service.n }]} className="mb-4" />
       <Steps on={1} />
 
       <div className="flex gap-2 overflow-x-auto mt-6 pb-2">

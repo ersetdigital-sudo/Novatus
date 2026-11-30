@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Breadcrumb from "@/components/Breadcrumb";
 import Steps from "@/components/Steps";
 import { PAY, getOrder, rp, setOrder, type Order } from "@/lib/novatus";
 
@@ -93,6 +94,10 @@ export default function CheckoutPage() {
 
   return (
     <main className="max-w-6xl mx-auto px-5 py-8">
+      <Breadcrumb
+        items={[{ label: "Beranda", href: "/" }, { label: order.svcName }, { label: "Ringkasan" }]}
+        className="mb-4"
+      />
       <Steps on={2} />
       <div className="grid lg:grid-cols-[1fr_380px] gap-6 mt-8">
         <div className="space-y-6">

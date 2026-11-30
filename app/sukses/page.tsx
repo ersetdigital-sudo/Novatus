@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Breadcrumb from "@/components/Breadcrumb";
 import Steps from "@/components/Steps";
 import { getOrder, rp, type Order } from "@/lib/novatus";
 
@@ -46,6 +47,10 @@ export default function SuksesPage() {
 
   return (
     <main className="max-w-xl mx-auto px-5 py-8">
+      <Breadcrumb
+        items={[{ label: "Beranda", href: "/" }, { label: "Pembayaran" }, { label: "Selesai" }]}
+        className="mb-4"
+      />
       <Steps on={5} />
       <div className="card mt-8 overflow-hidden">
         <div className="p-8 text-center" style={{ background: "#C6F432" }}>

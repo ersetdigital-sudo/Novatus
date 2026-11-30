@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MobileMenu from "./MobileMenu";
 
 function Logo({ size = 40 }: { size?: number }) {
   return (
@@ -32,9 +33,12 @@ export default function SiteHeader() {
             Bantuan
           </Link>
         </nav>
-        <Link href="/#layanan" className="btn !py-2.5 !px-4 text-sm">
-          Bayar Sekarang
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/#layanan" className="btn hidden sm:inline-flex !py-2.5 !px-4 text-sm">
+            Bayar Sekarang
+          </Link>
+          <MobileMenu />
+        </div>
       </div>
     </header>
   );

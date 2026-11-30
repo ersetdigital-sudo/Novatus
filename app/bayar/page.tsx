@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Breadcrumb from "@/components/Breadcrumb";
 import Steps from "@/components/Steps";
 import { getOrder, rp, setOrder, type Order } from "@/lib/novatus";
 
@@ -51,6 +52,10 @@ export default function BayarPage() {
 
   return (
     <main className="max-w-3xl mx-auto px-5 py-8">
+      <Breadcrumb
+        items={[{ label: "Beranda", href: "/" }, { label: "Ringkasan" }, { label: "Pembayaran" }]}
+        className="mb-4"
+      />
       <Steps on={3} />
       <div className="card p-6 md:p-10 mt-8 text-center overflow-hidden relative">
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#F4FCDD] to-transparent" />
