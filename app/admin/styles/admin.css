@@ -1920,3 +1920,53 @@ body:has(.admin-root) {
 .admin-root .adm-nav-label {
   color: #b4c3c8;
 }
+
+/* ============ editor item produk ============ */
+
+.admin-root .adm-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.admin-root .adm-item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.admin-root .adm-item-row .adm-field {
+  gap: 4px;
+}
+
+.admin-root .adm-item-row .adm-field input {
+  min-height: 40px;
+}
+
+.admin-root .adm-item-row-add {
+  background: #fff;
+  border-style: dashed;
+}
+
+.admin-root .adm-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .admin-root .adm-item-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-root .adm-item-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}

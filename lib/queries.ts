@@ -42,6 +42,16 @@ export type DbOrder = {
   created_at: string;
 };
 
+export type DbItem = {
+  id: string;
+  product_id: string;
+  label: string;
+  value: number | null;
+  price: number;
+  position: number;
+  active: boolean;
+};
+
 export type Settings = { qris_image_url: string; qris_note: string };
 
 export type PublicBrand = {
@@ -194,5 +204,52 @@ export async function saveSettings(s: Settings) {
   const { error } = await supabase
     .from("settings")
     .upsert({ brand_id: id, ...s, updated_at: new Date().toISOString() });
+  return !error;
+}
+
+export async function adminProductItems(productIds: string[]): Promise<DbItem[]> {
+  if (!productIds.length) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("product_items")
+    .select("id, product_id, label, value, price, position, active")
+    .in("product_id", productIds)
+    .order("position", { ascending: true });
+  return (data ?? []) as DbItem[];
+}
+
+export async function saveProductItem(patch: { id: string; label: string; value: number | null; price: number; active: boolean }) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("product_items")
+    .update({ label: patch.label, value: patch.value, price: patch.price, active: patch.active })
+    .eq("id", patch.id);
+  return !error;
+}
+
+export async function addProductItem(input: { productId: string; label: string; value: number | null; price: number }) {
+  const supabase = await createClient();
+  const { data: last } = await supabase
+    .from("product_items")
+    .select("position")
+    .eq("product_id", input.productId)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const position = ((last?.position as number | undefined) ?? -1) + 1;
+  const { error } = await supabase.from("product_items").insert({
+    product_id: input.productId,
+    label: input.label,
+    value: input.value,
+    price: input.price,
+    position,
+    active: true,
+  });
+  return !error;
+}
+
+export async function deleteProductItem(id: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("product_items").delete().eq("id", id);
   return !error;
 }
