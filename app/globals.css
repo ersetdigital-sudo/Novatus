@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/plusjakartasans-regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/plusjakartasans-medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/plusjakartasans-semibold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/plusjakartasans-bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/plusjakartasans-extrabold.ttf") format("truetype"); font-style: normal; font-weight: 800; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-wght--regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-wght--medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-wght--semibold.ttf") format("truetype"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-wght--bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-wght--extrabold.ttf") format("truetype"); font-style: normal; font-weight: 800; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-wght--black.ttf") format("truetype"); font-style: normal; font-weight: 900; font-display: swap; }
+
+:root {
+  --ink: #14140f;
+  --lime: #c6f432;
+  --coral: #ff5b37;
+  --cream: #f6f4ee;
+  --line: #e4e1d8;
+  --mute: #6b6a63;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+h1, h2, h3, .disp {
+  font-family: "Geist", sans-serif;
+  letter-spacing: -0.055em;
+  font-weight: 800 !important;
+}
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 24px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--ink); color: #fff; font-weight: 700; border-radius: 999px; padding: 0.95rem 1.5rem; transition: 0.2s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 10px 25px -10px #14140f99; }
+.btn:disabled { background: #cfcbbe; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-lime { background: var(--lime); color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+.btn-ghost:hover { background: #fff; }
+.input { width: 100%; border: 1.5px solid var(--line); border-radius: 16px; padding: 0.95rem 1.1rem; font-size: 1.05rem; font-weight: 700; outline: none; background: #fff; }
+.input:focus { border-color: var(--ink); box-shadow: 0 0 0 4px #c6f43255; }
+.opt { border: 1.5px solid var(--line); border-radius: 18px; padding: 1rem; background: #fff; cursor: pointer; text-align: left; transition: 0.15s; }
+.opt:hover { border-color: var(--ink); }
+.opt.on { border-color: var(--ink); background: #f4fcdd; box-shadow: inset 0 0 0 1px var(--ink); }
+.svc { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1.1rem 0.5rem; border-radius: 20px; transition: 0.15s; font-weight: 700; font-size: 0.9rem; text-align: center; }
+.svc:hover { background: var(--cream); }
+.svc .ic { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; }
+.tab { padding: 0.6rem 1.1rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; color: var(--mute); white-space: nowrap; border: 1.5px solid var(--line); background: #fff; }
+.tab.on { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+.step { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 700; color: #a9a598; }
+.step b { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; background: #e4e1d8; color: #8a877c; font-size: 0.8rem; }
+.step.done b { background: var(--ink); color: var(--lime); }
+.step.on b { background: var(--lime); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.step.on, .step.done { color: var(--ink); }
+.marq { display: flex; gap: 2.5rem; width: max-content; animation: mq 30s linear infinite; }
+@keyframes mq { to { transform: translateX(-50%); } }
+.float { animation: fl 5s ease-in-out infinite; }
+@keyframes fl { 50% { transform: translateY(-10px); } }
+.hl { background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%); }
+
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+.pop { animation: pop .6s ease-out; }
+
+html, body { overflow-x: hidden; }

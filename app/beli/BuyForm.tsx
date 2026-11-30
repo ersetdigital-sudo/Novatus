@@ -1,0 +1,206 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Icon from "@/components/Icon";
+import Steps from "@/components/Steps";
+import { SVC, rp, setOrder, type Order, type Service } from "@/lib/novatus";
+
+type Bill = NonNullable<Service["bill"]>;
+
+export default function BuyForm({ initialKey, initialNum }: { initialKey: string; initialNum: string }) {
+  const router = useRouter();
+  const [key, setKey] = useState(initialKey);
+  const [sel, setSel] = useState<number | null>(null);
+  const [sub, setSub] = useState<string | null>(SVC[initialKey]?.sub?.[0] ?? null);
+  const [bill, setBill] = useState<Bill | null>(null);
+  const [num, setNum] = useState(initialNum);
+  const [checking, setChecking] = useState(false);
+  const [err, setErr] = useState(false);
+
+  const service = SVC[key] ?? SVC.pulsa;
+  const valid = num.replace(/\D/g, "").length >= 8;
+  const item = service.type === "pre" && sel !== null ? service.items?.[sel] : null;
+  const subtotal = service.type === "pre" ? item?.p ?? 0 : bill ? bill.amt + bill.fee : 0;
+  const canNext = valid && (service.type === "pre" ? sel !== null : Boolean(bill));
+
+  const changeKey = (nextKey: string) => {
+    const next = SVC[nextKey];
+    setKey(nextKey);
+    setSel(null);
+    setBill(null);
+    setSub(next.sub?.[0] ?? null);
+    setErr(false);
+  };
+
+  const checkBill = () => {
+    if (!valid) {
+      setErr(true);
+      return;
+    }
+    setChecking(true);
+    window.setTimeout(() => {
+      setChecking(false);
+      setBill(service.bill ?? null);
+    }, 700);
+  };
+
+  const next = () => {
+    if (!canNext) return;
+    const chosen = service.type === "pre" ? service.items?.[sel ?? 0] : null;
+    const order: Order = {
+      svc: key,
+      svcName: service.n,
+      sub,
+      num,
+      item: service.type === "bill" ? `Tagihan ${bill?.per}` : chosen?.l ?? "",
+      price: service.type === "bill" ? bill?.amt ?? 0 : chosen?.p ?? 0,
+      fee: service.type === "bill" ? bill?.fee ?? 0 : 0,
+      cust: bill?.name ?? null,
+      id: "LNS" + Date.now().toString().slice(-9),
+      pay: { id: "qris", n: "QRIS", fee: 0 },
+      disc: 0,
+      total: subtotal,
+      created: Date.now(),
+      paid: 0,
+    };
+    setOrder(order);
+    router.push("/checkout");
+  };
+
+  return (
+    <main className="max-w-6xl mx-auto px-5 py-8">
+      <Steps on={1} />
+
+      <div className="flex gap-2 overflow-x-auto mt-6 pb-2">
+        {Object.entries(SVC).map(([k, s]) => (
+          <button key={k} className={`tab ${k === key ? "on" : ""}`} onClick={() => changeKey(k)} type="button">
+            {s.n}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-[1fr_360px] gap-6 mt-4">
+        <div className="card p-6 md:p-8">
+          <div className="flex items-center gap-3">
+            <span className="w-12 h-12 rounded-2xl grid place-items-center" style={{ background: service.bg }}>
+              <Icon name={key} color={service.c} size={24} />
+            </span>
+            <div>
+              <h1 className="text-2xl font-extrabold">{service.n}</h1>
+              <p className="text-sm text-[#6B6A63]">Isi data lalu pilih produk</p>
+            </div>
+          </div>
+
+          {service.sub ? (
+            <div className="mt-6">
+              <label className="text-sm font-semibold text-[#6B6A63]">Pilih provider</label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {service.sub.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className={`opt !py-2 !px-4 text-sm font-semibold ${name === sub ? "on" : ""}`}
+                    onClick={() => setSub(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <label className="block mt-6 text-sm font-semibold text-[#6B6A63]">{service.f}</label>
+          <div className="flex gap-2 mt-2">
+            <input
+              className="input"
+              inputMode="numeric"
+              placeholder={service.ph}
+              value={num}
+              onChange={(event) => {
+                setNum(event.target.value);
+                setErr(false);
+              }}
+            />
+            {service.type === "bill" ? (
+              <button type="button" className="btn btn-ghost shrink-0" onClick={checkBill} disabled={checking}>
+                {checking ? "Mengecek..." : "Cek Tagihan"}
+              </button>
+            ) : null}
+          </div>
+          {err ? <p className="text-sm text-red-600 mt-2">Nomor belum valid (min. 8 digit).</p> : null}
+
+          {service.type === "pre" ? (
+            <div className="mt-7">
+              <div className="text-sm font-semibold text-[#6B6A63]">Pilih nominal</div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
+                {service.items?.map((it, index) => (
+                  <button
+                    key={it.l}
+                    type="button"
+                    className={`opt ${sel === index ? "on" : ""}`}
+                    onClick={() => setSel(index)}
+                  >
+                    <div className="font-extrabold">{it.l}</div>
+                    <div className="text-xs text-[#6B6A63] mt-0.5">{it.s}</div>
+                    <div className="mt-3 text-[#14140F] font-bold">{rp(it.p)}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {service.type === "bill" && bill ? (
+            <div className="mt-7">
+              <div className="rounded-2xl bg-[#F6F4EE] border border-[#E4E1D8] p-5">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#0CA678]">✓ Tagihan ditemukan</div>
+                <div className="grid grid-cols-2 gap-y-3 mt-4 text-sm">
+                  <span className="text-[#6B6A63]">Nama</span>
+                  <b>{bill.name}</b>
+                  <span className="text-[#6B6A63]">Periode</span>
+                  <b>{bill.per}</b>
+                  <span className="text-[#6B6A63]">Tagihan</span>
+                  <b>{rp(bill.amt)}</b>
+                  <span className="text-[#6B6A63]">Biaya admin</span>
+                  <b>{rp(bill.fee)}</b>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <aside className="card p-6 h-fit lg:sticky lg:top-24">
+          <div className="font-bold text-lg">Ringkasan</div>
+          <div className="mt-4 text-sm text-[#6B6A63]">
+            {canNext ? (
+              <>
+                <div className="flex justify-between py-1">
+                  <span>Layanan</span>
+                  <b className="text-[#14140F]">{service.n}{sub ? ` · ${sub}` : ""}</b>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span>Nomor</span>
+                  <b className="text-[#14140F]">{num}</b>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span>Produk</span>
+                  <b className="text-[#14140F]">{service.type === "bill" ? `Tagihan ${bill?.per}` : item?.l}</b>
+                </div>
+                <div className="border-t border-dashed border-[#E4E1D8] my-3" />
+                <div className="flex justify-between text-base">
+                  <span>Subtotal</span>
+                  <b className="text-[#14140F]">{rp(subtotal)}</b>
+                </div>
+              </>
+            ) : (
+              "Belum ada produk dipilih."
+            )}
+          </div>
+          <button className="btn w-full mt-6" onClick={next} disabled={!canNext}>
+            Lanjut ke Ringkasan →
+          </button>
+        </aside>
+      </div>
+    </main>
+  );
+}
