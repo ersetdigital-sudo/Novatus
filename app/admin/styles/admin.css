@@ -2187,6 +2187,13 @@ body:has(.admin-root) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
 }
 
+.admin-root .adm-price-add-head {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--adm-ink2);
+}
+
 @media (max-width: 640px) {
   .admin-root .adm-price-head {
     display: none;

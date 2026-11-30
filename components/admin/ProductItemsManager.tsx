@@ -215,23 +215,31 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
             )}
           </div>
 
+          <div className="adm-price-add-head">Tambah nominal baru</div>
           <div className={`adm-price-add${showLabel ? "" : " no-label"}`}>
             {showLabel ? (
-              <input className="adm-price-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Nama item baru" />
+              <input
+                className="adm-price-input"
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                placeholder="Nama item, mis. 86 Diamonds"
+              />
             ) : null}
             <input
               className="adm-price-input adm-price-num"
               inputMode="numeric"
               value={value}
               onChange={(e) => setValue(fmt(e.target.value))}
-              placeholder="—"
+              placeholder="Nominal, mis. 50.000"
+              title="Nominal pulsa/token/saldo (angka dasar)"
             />
             <input
               className="adm-price-input adm-price-num"
               inputMode="numeric"
               value={price}
               onChange={(e) => setPrice(fmt(e.target.value))}
-              placeholder="0"
+              placeholder="Harga jual, mis. 51.500"
+              title="Harga yang dibayar pembeli"
             />
             <button type="button" className="adm-btn adm-btn-sm" onClick={add} disabled={pending || price.trim() === ""}>
               {pending ? <Loader2 size={15} className="adm-spin" /> : <Plus size={15} />}
