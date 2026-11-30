@@ -19,10 +19,12 @@ const nf = (n: number) => n.toLocaleString("id-ID");
 
 function PriceRow({
   item,
+  showLabel,
   onSaved,
   onDeleted,
 }: {
   item: DbItem;
+  showLabel: boolean;
   onSaved: (item: DbItem) => void;
   onDeleted: (id: string) => void;
 }) {
@@ -46,7 +48,6 @@ function PriceRow({
   const save = () => {
     const prev = current;
     const next: DbItem = { ...current, label: label.trim(), value: toNum(value), price: toNum(price) ?? 0, active };
-    // optimistic: langsung tampil read-only, action jalan di belakang
     setCurrent(next);
     onSaved(next);
     setEditing(false);
@@ -79,7 +80,15 @@ function PriceRow({
   if (editing) {
     return (
       <div className="adm-price-row is-editing">
-        <input className="adm-price-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label / nama item" autoFocus />
+        {showLabel ? (
+          <input
+            className="adm-price-input"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="mis. 86 Diamonds / 5 GB 30 hari"
+            autoFocus
+          />
+        ) : null}
         <input
           className="adm-price-input adm-price-num"
           inputMode="numeric"
@@ -119,7 +128,9 @@ function PriceRow({
 
   return (
     <div className={`adm-price-row${current.active ? "" : " is-inactive"}`}>
-      <span className="adm-price-cell adm-price-label">{current.label || <span className="adm-price-empty">—</span>}</span>
+      {showLabel ? (
+        <span className="adm-price-cell adm-price-label">{current.label || <span className="adm-price-empty">—</span>}</span>
+      ) : null}
       <span className="adm-price-cell adm-price-num">{current.value == null ? "—" : nf(current.value)}</span>
       <span className="adm-price-cell adm-price-num adm-price-strong">{nf(current.price)}</span>
       <span>
@@ -145,6 +156,9 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
   const [value, setValue] = useState("");
   const [price, setPrice] = useState("");
   const [pending, start] = useTransition();
+
+  // Produk nominal (money) menampilkan "Rp<nominal>" otomatis, jadi nama item tak dipakai.
+  const showLabel = !product.money;
 
   const handleSaved = (next: DbItem) => setList((l) => l.map((x) => (x.id === next.id ? next : x)));
   const handleDeleted = (id: string) => setList((l) => l.filter((x) => x.id !== id));
@@ -173,9 +187,15 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
 
       {open ? (
         <div className="adm-price-body">
-          <div className="adm-price-table">
+          <p className="adm-price-note">
+            {showLabel
+              ? "Nama item = teks yang dilihat pembeli (mis. “86 Diamonds”, “5 GB / 30 hari”)."
+              : "Produk nominal: nama otomatis dari nominal (mis. Rp5.000). Isi “Harga” = nominal yang dibayar."}
+          </p>
+
+          <div className={`adm-price-table${showLabel ? "" : " no-label"}`}>
             <div className="adm-price-head">
-              <span>Label</span>
+              {showLabel ? <span>Nama item</span> : null}
               <span className="adm-price-num">Nominal (Rp)</span>
               <span className="adm-price-num">Harga (Rp)</span>
               <span>Status</span>
@@ -190,13 +210,15 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
               </div>
             ) : (
               list.map((item) => (
-                <PriceRow key={item.id} item={item} onSaved={handleSaved} onDeleted={handleDeleted} />
+                <PriceRow key={item.id} item={item} showLabel={showLabel} onSaved={handleSaved} onDeleted={handleDeleted} />
               ))
             )}
           </div>
 
-          <div className="adm-price-add">
-            <input className="adm-price-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label baru" />
+          <div className={`adm-price-add${showLabel ? "" : " no-label"}`}>
+            {showLabel ? (
+              <input className="adm-price-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Nama item baru" />
+            ) : null}
             <input
               className="adm-price-input adm-price-num"
               inputMode="numeric"

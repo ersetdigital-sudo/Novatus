@@ -2171,6 +2171,22 @@ body:has(.admin-root) {
   color: #fff;
 }
 
+.admin-root .adm-price-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--adm-muted);
+}
+
+.admin-root .adm-price-table.no-label .adm-price-head,
+.admin-root .adm-price-table.no-label .adm-price-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 88px 92px;
+}
+
+.admin-root .adm-price-add.no-label {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
 @media (max-width: 640px) {
   .admin-root .adm-price-head {
     display: none;
