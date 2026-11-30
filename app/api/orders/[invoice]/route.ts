@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseServer } from "@/lib/supabase/anon";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ invoice: string }> }) {
   const { invoice } = await params;

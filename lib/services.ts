@@ -1,6 +1,6 @@
 import { SVC, rp, type Item, type Service } from "./novatus";
 import { BRAND_SLUG, PRODUCT_SLUG } from "./slugs";
-import { createSupabaseServer } from "./supabase/server";
+import { createSupabaseServer } from "./supabase/anon";
 
 type DbItem = {
   id: string;

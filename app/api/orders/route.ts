@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { SVC } from "@/lib/novatus";
 import { BRAND_SLUG, PRODUCT_SLUG } from "@/lib/slugs";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseServer } from "@/lib/supabase/anon";
 
 type Body = {
   svc?: string;

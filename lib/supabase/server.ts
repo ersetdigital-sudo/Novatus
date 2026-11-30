@@ -1,11 +1,21 @@
-import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 
-export function createSupabaseServer() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
+// Server client bound to the request cookies. Still the anon key: the signed-in
+// admin's JWT + RLS decide access. The service role key is never used here.
+export async function createClient() {
+  const store = await cookies();
+  return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll(list) {
+        try {
+          list.forEach(({ name, value, options }) => store.set(name, value, options));
+        } catch {
+          // Called from a Server Component: proxy.ts refreshes the session instead.
+        }
+      },
+    },
   });
 }
