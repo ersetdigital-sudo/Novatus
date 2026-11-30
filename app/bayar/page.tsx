@@ -5,10 +5,28 @@ import { useRouter } from "next/navigation";
 import Steps from "@/components/Steps";
 import { getOrder, rp, setOrder, type Order } from "@/lib/novatus";
 
+function Countdown({ created }: { created: number }) {
+  const [left, setLeft] = useState(900);
+
+  useEffect(() => {
+    const end = created + 15 * 60000;
+    const tick = () => setLeft(Math.max(0, Math.floor((end - Date.now()) / 1000)));
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [created]);
+
+  return (
+    <span>
+      {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}
+    </span>
+  );
+}
+
 export default function BayarPage() {
   const router = useRouter();
   const [order, setOrderState] = useState<Order | null>(null);
-  const [left, setLeft] = useState(900);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const current = getOrder();
@@ -17,11 +35,7 @@ export default function BayarPage() {
       return;
     }
     setOrderState(current);
-    const end = current.created + 15 * 60000;
-    const tick = () => setLeft(Math.max(0, Math.floor((end - Date.now()) / 1000)));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    router.prefetch("/sukses");
   }, [router]);
 
   if (!order) {
@@ -29,11 +43,11 @@ export default function BayarPage() {
   }
 
   const done = () => {
+    if (submitting) return;
+    setSubmitting(true);
     setOrder({ ...order, paid: Date.now() });
     router.push("/sukses");
   };
-
-  const countdown = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
 
   return (
     <main className="max-w-3xl mx-auto px-5 py-8">
@@ -42,7 +56,7 @@ export default function BayarPage() {
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#F4FCDD] to-transparent" />
         <div className="relative">
           <div className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-[#FF5B37] rounded-full px-4 py-1.5">
-            Menunggu pembayaran · <span>{countdown}</span>
+            Menunggu pembayaran · <Countdown created={order.created} />
           </div>
           <p className="mt-5 text-[#6B6A63]">Total yang harus dibayar</p>
           <div className="disp text-5xl md:text-6xl mt-2">{rp(order.total)}</div>
@@ -53,20 +67,27 @@ export default function BayarPage() {
             <img
               src="/img/qris_barcode_only.png"
               alt="QRIS"
-              className="inline-block w-64 max-w-full rounded-3xl bg-white border-2 border-[#14140F] p-3 shadow-[8px_8px_0_#C6F432]"
+              width={256}
+              height={256}
+              loading="eager"
+              decoding="async"
+              className="inline-block w-64 h-auto max-w-full rounded-3xl bg-white border-2 border-[#14140F] p-3 shadow-[8px_8px_0_#C6F432]"
             />
             <p className="text-sm text-[#6B6A63] mt-3">Scan dengan aplikasi e-wallet atau m-banking</p>
           </div>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <button className="btn btn-lime !px-8 !py-4" style={{ boxShadow: "inset 0 0 0 1.5px #14140F" }} onClick={done}>
-              Saya sudah bayar
+            <button
+              className="btn btn-lime !px-8 !py-4"
+              style={{ boxShadow: "inset 0 0 0 1.5px #14140F" }}
+              onClick={done}
+              disabled={submitting}
+              aria-busy={submitting}
+            >
+              {submitting ? "Memproses..." : "Saya sudah bayar"}
             </button>
           </div>
         </div>
-        <p className="relative text-xs text-[#6B6A63] mt-4">
-          Pembayaran akan dicek admin maksimal 15 menit. Simpan invoice untuk cek status.
-        </p>
       </div>
 
       <div className="card p-6 md:p-8 mt-6">

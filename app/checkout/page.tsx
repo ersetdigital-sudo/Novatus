@@ -26,6 +26,7 @@ export default function CheckoutPage() {
     }
     setOrderState(current);
     setPm(PAY[0].items[0]);
+    router.prefetch("/bayar");
   }, [router]);
 
   if (!order) {

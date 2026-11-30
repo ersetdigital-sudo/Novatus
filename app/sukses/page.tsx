@@ -58,7 +58,7 @@ export default function SuksesPage() {
           <p className="mt-2 font-medium">
             {paid
               ? `${order.svcName} ${order.item} untuk ${order.num} sudah diproses.`
-              : "Pembayaran akan dicek admin maksimal 15 menit. Simpan invoice ini."}
+              : "Pembayaran akan dicek admin maksimal 15 menit. Simpan invoice untuk cek status."}
           </p>
         </div>
 

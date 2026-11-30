@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
 import Steps from "@/components/Steps";
@@ -48,8 +48,11 @@ export default function BuyForm({
   );
   const [bill, setBill] = useState<Bill | null>(null);
   const [num, setNum] = useState(initialNum);
-  const [checking, setChecking] = useState(false);
   const [err, setErr] = useState(false);
+
+  useEffect(() => {
+    router.prefetch("/checkout");
+  }, [router]);
 
   const service = services[key] ?? SVC[key] ?? SVC.pulsa;
   const mobileService = key === "pulsa" || key === "data";
@@ -74,11 +77,7 @@ export default function BuyForm({
       setErr(true);
       return;
     }
-    setChecking(true);
-    window.setTimeout(() => {
-      setChecking(false);
-      setBill(service.bill ?? null);
-    }, 700);
+    setBill(service.bill ?? null);
   };
 
   const next = () => {
@@ -166,8 +165,8 @@ export default function BuyForm({
               }}
             />
             {service.type === "bill" ? (
-              <button type="button" className="btn btn-ghost shrink-0" onClick={checkBill} disabled={checking}>
-                {checking ? "Mengecek..." : "Cek Tagihan"}
+              <button type="button" className="btn btn-ghost shrink-0" onClick={checkBill}>
+                Cek Tagihan
               </button>
             ) : null}
           </div>
