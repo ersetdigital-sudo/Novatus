@@ -8,6 +8,29 @@ import { SVC, rp, setOrder, type Order, type Service } from "@/lib/novatus";
 
 type Bill = NonNullable<Service["bill"]>;
 
+const OPERATOR_PREFIXES: Array<[string, string[]]> = [
+  ["Telkomsel", ["0811", "0812", "0813", "0821", "0822", "0823", "0851", "0852", "0853"]],
+  ["Indosat", ["0814", "0815", "0816", "0855", "0856", "0857", "0858"]],
+  ["XL", ["0817", "0818", "0819", "0859", "0877", "0878"]],
+  ["Axis", ["0831", "0832", "0833", "0838"]],
+  ["Tri", ["0895", "0896", "0897", "0898", "0899"]],
+  ["Smartfren", ["0881", "0882", "0883", "0884", "0885", "0886", "0887", "0888", "0889"]],
+];
+
+function normalizeNumber(value: string) {
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("62")) digits = "0" + digits.slice(2);
+  else if (digits.startsWith("8")) digits = "0" + digits;
+  return digits;
+}
+
+function detectOperator(value: string) {
+  const digits = normalizeNumber(value);
+  if (digits.length < 4) return null;
+  const prefix = digits.slice(0, 4);
+  return OPERATOR_PREFIXES.find(([, prefixes]) => prefixes.includes(prefix))?.[0] ?? null;
+}
+
 export default function BuyForm({
   initialKey,
   initialNum,
@@ -29,7 +52,10 @@ export default function BuyForm({
   const [err, setErr] = useState(false);
 
   const service = services[key] ?? SVC[key] ?? SVC.pulsa;
-  const valid = num.replace(/\D/g, "").length >= 8;
+  const mobileService = key === "pulsa" || key === "data";
+  const operator = mobileService ? detectOperator(num) : null;
+  const digits = normalizeNumber(num);
+  const valid = digits.length >= 8;
   const item = service.type === "pre" && sel !== null ? service.items?.[sel] : null;
   const subtotal = service.type === "pre" ? item?.p ?? 0 : bill ? bill.amt + bill.fee : 0;
   const canNext = valid && (service.type === "pre" ? sel !== null : Boolean(bill));
@@ -61,10 +87,11 @@ export default function BuyForm({
     const itemId = service.type === "bill" ? service.billItemId : chosen?.id;
     const price = service.type === "bill" ? bill?.amt ?? 0 : chosen?.p ?? 0;
 
+    const orderSub = sub ?? operator;
     const order: Order = {
       svc: key,
       svcName: service.n,
-      sub,
+      sub: orderSub,
       num,
       item: service.type === "bill" ? `Tagihan ${bill?.per}` : chosen?.l ?? "",
       price,
@@ -145,6 +172,11 @@ export default function BuyForm({
             ) : null}
           </div>
           {err ? <p className="text-sm text-red-600 mt-2">Nomor belum valid (min. 8 digit).</p> : null}
+          {mobileService && digits.length >= 4 ? (
+            <p className={`text-sm mt-2 font-semibold ${operator ? "text-[#0A7A57]" : "text-[#B45309]"}`}>
+              {operator ? `Operator terdeteksi: ${operator}` : "Operator belum dikenali dari prefix nomor ini."}
+            </p>
+          ) : null}
 
           {service.type === "pre" ? (
             <div className="mt-7">
@@ -192,7 +224,7 @@ export default function BuyForm({
               <>
                 <div className="flex justify-between py-1">
                   <span>Layanan</span>
-                  <b className="text-[#14140F]">{service.n}{sub ? ` · ${sub}` : ""}</b>
+                  <b className="text-[#14140F]">{service.n}{sub ? ` · ${sub}` : operator ? ` · ${operator}` : ""}</b>
                 </div>
                 <div className="flex justify-between py-1">
                   <span>Nomor</span>
