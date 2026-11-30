@@ -7,6 +7,7 @@ import {
   Store,
 } from "lucide-react";
 import LoginForm from "@/app/admin/login/LoginForm";
+import BrandMark from "@/components/BrandMark";
 import type { PublicBrand } from "@/lib/queries";
 
 function BrandBadge({ brand, size = 44 }: { brand: PublicBrand; size?: number }) {
@@ -23,14 +24,7 @@ function BrandBadge({ brand, size = 44 }: { brand: PublicBrand; size?: number })
     );
   }
 
-  return (
-    <span
-      className="adm-ini"
-      style={{ width: size, height: size, fontSize: size / 2.4, background: brand.primary_color, color: "#fff" }}
-    >
-      {brand.name.slice(0, 1).toUpperCase()}
-    </span>
-  );
+  return <BrandMark size={size} accent={brand.primary_color} />;
 }
 
 export default function LoginScreen({ brand }: { brand: PublicBrand }) {
