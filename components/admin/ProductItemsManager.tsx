@@ -2,14 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, Trash2 } from "lucide-react";
 import { addItem, deleteItem, saveItem } from "@/app/admin/actions";
 import { useToast } from "./ToastProvider";
 import type { DbItem, DbProduct } from "@/lib/queries";
 
 const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s));
 
-function ItemRow({ item }: { item: DbItem }) {
+function PriceRow({ item }: { item: DbItem }) {
   const toast = useToast();
   const router = useRouter();
   const [label, setLabel] = useState(item.label ?? "");
@@ -30,7 +30,7 @@ function ItemRow({ item }: { item: DbItem }) {
     });
 
   const remove = () => {
-    if (!confirm("Hapus item ini?")) return;
+    if (!confirm("Hapus nominal ini?")) return;
     start(async () => {
       const res = await deleteItem(item.id);
       if (res.ok) {
@@ -43,30 +43,32 @@ function ItemRow({ item }: { item: DbItem }) {
   };
 
   return (
-    <div className="adm-item-row">
-      <label className="adm-field">
-        <span>Label</span>
-        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="mis. 86 Diamonds / 30 hari" />
+    <div className={`adm-price-row${active ? "" : " is-off"}`}>
+      <input className="adm-price-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label / nama item" />
+      <input
+        className="adm-price-input adm-price-num"
+        inputMode="numeric"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="—"
+      />
+      <input
+        className="adm-price-input adm-price-num"
+        inputMode="numeric"
+        value={price}
+        onChange={(e) => setPrice(e.target.value)}
+        placeholder="0"
+      />
+      <label className="adm-price-status" title="Tampilkan item ini">
+        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+        <span>{active ? "Aktif" : "Off"}</span>
       </label>
-      <label className="adm-field">
-        <span>Nominal</span>
-        <input inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="opsional" />
-      </label>
-      <label className="adm-field">
-        <span>Harga jual</span>
-        <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} />
-      </label>
-      <div className="adm-item-actions">
-        <label className="adm-check">
-          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
-          Aktif
-        </label>
-        <button type="button" className="adm-btn adm-btn-sm" disabled={pending} onClick={save}>
-          {pending ? <Loader2 size={15} className="adm-spin" /> : <Save size={15} />}
-          Simpan
+      <div className="adm-price-actions">
+        <button type="button" className="adm-price-icon" onClick={save} disabled={pending} aria-label="Simpan" title="Simpan">
+          {pending ? <Loader2 size={16} className="adm-spin" /> : <Check size={16} />}
         </button>
-        <button type="button" className="adm-btn adm-btn-danger adm-btn-sm" disabled={pending} onClick={remove} aria-label="Hapus item">
-          <Trash2 size={15} />
+        <button type="button" className="adm-price-icon is-danger" onClick={remove} disabled={pending} aria-label="Hapus" title="Hapus">
+          <Trash2 size={16} />
         </button>
       </div>
     </div>
@@ -76,6 +78,7 @@ function ItemRow({ item }: { item: DbItem }) {
 export function ProductItemsManager({ product, items }: { product: DbProduct; items: DbItem[] }) {
   const toast = useToast();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [label, setLabel] = useState("");
   const [value, setValue] = useState("");
   const [price, setPrice] = useState("");
@@ -96,33 +99,59 @@ export function ProductItemsManager({ product, items }: { product: DbProduct; it
     });
 
   return (
-    <div className="adm-items">
-      {items.length === 0 ? (
-        <p className="adm-hint">Belum ada nominal untuk produk ini.</p>
-      ) : (
-        items.map((it) => <ItemRow key={it.id} item={it} />)
-      )}
+    <div className="adm-price-editor">
+      <button type="button" className="adm-price-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <ChevronDown size={16} className={open ? "is-open" : undefined} />
+        Kelola nominal
+        <span className="adm-price-count">{items.length}</span>
+      </button>
 
-      <div className="adm-item-row adm-item-row-add">
-        <label className="adm-field">
-          <span>Label</span>
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label item baru" />
-        </label>
-        <label className="adm-field">
-          <span>Nominal</span>
-          <input inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="opsional" />
-        </label>
-        <label className="adm-field">
-          <span>Harga jual</span>
-          <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0" />
-        </label>
-        <div className="adm-item-actions">
-          <button type="button" className="adm-btn adm-btn-sm" disabled={pending || price.trim() === ""} onClick={add}>
-            {pending ? <Loader2 size={15} className="adm-spin" /> : <Plus size={15} />}
-            Tambah
-          </button>
+      {open ? (
+        <div className="adm-price-body">
+          <div className="adm-price-table">
+            <div className="adm-price-head">
+              <span>Label</span>
+              <span className="adm-price-num">Nominal</span>
+              <span className="adm-price-num">Harga</span>
+              <span>Status</span>
+              <span style={{ textAlign: "right" }}>Aksi</span>
+            </div>
+
+            {items.length === 0 ? (
+              <div className="adm-price-row">
+                <span className="adm-hint" style={{ gridColumn: "1 / -1" }}>
+                  Belum ada nominal untuk produk ini.
+                </span>
+              </div>
+            ) : (
+              items.map((item) => <PriceRow key={item.id} item={item} />)
+            )}
+
+            </div>
+
+          <div className="adm-price-add">
+            <input className="adm-price-input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label baru" />
+            <input
+              className="adm-price-input adm-price-num"
+              inputMode="numeric"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder="—"
+            />
+            <input
+              className="adm-price-input adm-price-num"
+              inputMode="numeric"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="0"
+            />
+            <button type="button" className="adm-btn adm-btn-sm" onClick={add} disabled={pending || price.trim() === ""}>
+              {pending ? <Loader2 size={15} className="adm-spin" /> : <Plus size={15} />}
+              Tambah
+            </button>
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

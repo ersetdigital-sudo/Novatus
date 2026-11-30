@@ -1921,52 +1921,203 @@ body:has(.admin-root) {
   color: #b4c3c8;
 }
 
-/* ============ editor item produk ============ */
+/* ============ editor harga & nominal ============ */
 
-.admin-root .adm-items {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
+.admin-root .adm-price-editor {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--adm-line);
 }
 
-.admin-root .adm-item-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: end;
-  padding: 12px;
+.admin-root .adm-price-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--adm-ink2);
+  transition: background 0.15s ease;
+}
+
+.admin-root .adm-price-toggle:hover {
+  background: var(--adm-soft);
+}
+
+.admin-root .adm-price-toggle svg {
+  color: var(--adm-muted);
+  transition: transform 0.18s ease;
+}
+
+.admin-root .adm-price-toggle svg.is-open {
+  transform: rotate(180deg);
+}
+
+.admin-root .adm-price-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--adm-soft);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--adm-ink2);
+}
+
+.admin-root .adm-price-body {
+  margin-top: 10px;
+}
+
+.admin-root .adm-price-table {
   border: 1px solid var(--adm-line);
-  border-radius: 12px;
-  background: #f8fafc;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
 }
 
-.admin-root .adm-item-row .adm-field {
+.admin-root .adm-price-head,
+.admin-root .adm-price-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 0.9fr) 74px 84px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.admin-root .adm-price-head {
+  background: var(--adm-soft);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--adm-muted);
+}
+
+.admin-root .adm-price-row {
+  border-top: 1px solid var(--adm-line);
+}
+
+.admin-root .adm-price-row.is-off {
+  opacity: 0.55;
+}
+
+.admin-root .adm-price-input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--adm-ink);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.admin-root .adm-price-input:hover {
+  background: #f1f5f9;
+}
+
+.admin-root .adm-price-input:focus {
+  outline: none;
+  border-color: var(--adm-ink);
+  background: #fff;
+}
+
+.admin-root .adm-price-input::placeholder {
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.admin-root .adm-price-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .adm-price-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--adm-ink2);
+  cursor: pointer;
+}
+
+.admin-root .adm-price-status input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--adm-ink);
+}
+
+.admin-root .adm-price-actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 4px;
 }
 
-.admin-root .adm-item-row .adm-field input {
-  min-height: 40px;
+.admin-root .adm-price-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--adm-soft);
+  color: var(--adm-ink2);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.admin-root .adm-item-row-add {
-  background: #fff;
-  border-style: dashed;
+.admin-root .adm-price-icon:hover:not(:disabled) {
+  background: var(--adm-line);
 }
 
-.admin-root .adm-item-actions {
-  display: flex;
-  align-items: center;
+.admin-root .adm-price-icon.is-danger:hover:not(:disabled) {
+  background: #fee2e2;
+  color: var(--adm-red);
+}
+
+.admin-root .adm-price-icon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-root .adm-price-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 0.9fr) auto;
   gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--adm-line);
+  border-radius: 12px;
+  background: #fbfcfe;
 }
 
 @media (max-width: 640px) {
-  .admin-root .adm-item-row {
+  .admin-root .adm-price-add {
     grid-template-columns: 1fr 1fr;
   }
+}
 
-  .admin-root .adm-item-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
+@media (max-width: 640px) {
+  .admin-root .adm-price-head {
+    display: none;
+  }
+
+  .admin-root .adm-price-row {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+  }
+
+  .admin-root .adm-price-status {
+    grid-column: 1 / 2;
+  }
+
+  .admin-root .adm-price-actions {
+    grid-column: 2 / 3;
   }
 }
