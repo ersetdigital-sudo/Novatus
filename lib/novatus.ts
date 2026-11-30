@@ -1,4 +1,4 @@
-export type Item = { l: string; s: string; p: number };
+export type Item = { id?: string; l: string; s: string; p: number };
 
 export type Service = {
   n: string;
@@ -10,6 +10,7 @@ export type Service = {
   sub?: string[];
   items?: Item[];
   bill?: { name: string; per: string; amt: number; fee: number };
+  billItemId?: string;
 };
 
 export const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
@@ -143,6 +144,8 @@ export type Order = {
   created: number;
   paid: number;
   email?: string;
+  itemId?: string;
+  status?: string;
 };
 
 export function getOrder(): Order | null {

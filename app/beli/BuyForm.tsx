@@ -8,28 +8,38 @@ import { SVC, rp, setOrder, type Order, type Service } from "@/lib/novatus";
 
 type Bill = NonNullable<Service["bill"]>;
 
-export default function BuyForm({ initialKey, initialNum }: { initialKey: string; initialNum: string }) {
+export default function BuyForm({
+  initialKey,
+  initialNum,
+  services,
+}: {
+  initialKey: string;
+  initialNum: string;
+  services: Record<string, Service>;
+}) {
   const router = useRouter();
   const [key, setKey] = useState(initialKey);
   const [sel, setSel] = useState<number | null>(null);
-  const [sub, setSub] = useState<string | null>(SVC[initialKey]?.sub?.[0] ?? null);
+  const [sub, setSub] = useState<string | null>(
+    services[initialKey]?.sub?.[0] ?? SVC[initialKey]?.sub?.[0] ?? null,
+  );
   const [bill, setBill] = useState<Bill | null>(null);
   const [num, setNum] = useState(initialNum);
   const [checking, setChecking] = useState(false);
   const [err, setErr] = useState(false);
 
-  const service = SVC[key] ?? SVC.pulsa;
+  const service = services[key] ?? SVC[key] ?? SVC.pulsa;
   const valid = num.replace(/\D/g, "").length >= 8;
   const item = service.type === "pre" && sel !== null ? service.items?.[sel] : null;
   const subtotal = service.type === "pre" ? item?.p ?? 0 : bill ? bill.amt + bill.fee : 0;
   const canNext = valid && (service.type === "pre" ? sel !== null : Boolean(bill));
 
   const changeKey = (nextKey: string) => {
-    const next = SVC[nextKey];
+    const next = services[nextKey] ?? SVC[nextKey];
     setKey(nextKey);
     setSel(null);
     setBill(null);
-    setSub(next.sub?.[0] ?? null);
+    setSub(next?.sub?.[0] ?? null);
     setErr(false);
   };
 
@@ -48,22 +58,28 @@ export default function BuyForm({ initialKey, initialNum }: { initialKey: string
   const next = () => {
     if (!canNext) return;
     const chosen = service.type === "pre" ? service.items?.[sel ?? 0] : null;
+    const itemId = service.type === "bill" ? service.billItemId : chosen?.id;
+    const price = service.type === "bill" ? bill?.amt ?? 0 : chosen?.p ?? 0;
+
     const order: Order = {
       svc: key,
       svcName: service.n,
       sub,
       num,
       item: service.type === "bill" ? `Tagihan ${bill?.per}` : chosen?.l ?? "",
-      price: service.type === "bill" ? bill?.amt ?? 0 : chosen?.p ?? 0,
-      fee: service.type === "bill" ? bill?.fee ?? 0 : 0,
+      price,
+      fee: 0,
       cust: bill?.name ?? null,
       id: "LNS" + Date.now().toString().slice(-9),
       pay: { id: "qris", n: "QRIS", fee: 0 },
       disc: 0,
-      total: subtotal,
+      total: service.type === "bill" ? price + (bill?.fee ?? 0) : price,
       created: Date.now(),
       paid: 0,
+      itemId,
+      status: "draft",
     };
+
     setOrder(order);
     router.push("/checkout");
   };
@@ -73,7 +89,7 @@ export default function BuyForm({ initialKey, initialNum }: { initialKey: string
       <Steps on={1} />
 
       <div className="flex gap-2 overflow-x-auto mt-6 pb-2">
-        {Object.entries(SVC).map(([k, s]) => (
+        {Object.entries(services).map(([k, s]) => (
           <button key={k} className={`tab ${k === key ? "on" : ""}`} onClick={() => changeKey(k)} type="button">
             {s.n}
           </button>
@@ -136,7 +152,7 @@ export default function BuyForm({ initialKey, initialNum }: { initialKey: string
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
                 {service.items?.map((it, index) => (
                   <button
-                    key={it.l}
+                    key={it.id ?? it.l}
                     type="button"
                     className={`opt ${sel === index ? "on" : ""}`}
                     onClick={() => setSel(index)}

@@ -23,6 +23,7 @@ export default function SuksesPage() {
     return <main className="max-w-xl mx-auto px-5 py-8" />;
   }
 
+  const paid = order.status === "paid";
   let token = "";
   if (order.svc === "pln") {
     for (let i = 0; i < 20; i++) {
@@ -53,13 +54,15 @@ export default function SuksesPage() {
               <path d="M20 6 9 17l-5-5" />
             </svg>
           </div>
-          <h1 className="text-4xl mt-5">Transaksi berhasil!</h1>
+          <h1 className="text-4xl mt-5">{paid ? "Transaksi berhasil!" : "Pembayaran diterima!"}</h1>
           <p className="mt-2 font-medium">
-            {order.svcName} {order.item} untuk {order.num} sudah diproses.
+            {paid
+              ? `${order.svcName} ${order.item} untuk ${order.num} sudah diproses.`
+              : "Pembayaran akan dicek admin maksimal 15 menit. Simpan invoice ini."}
           </p>
         </div>
 
-        {token ? (
+        {token && paid ? (
           <div className="mx-6 mt-6">
             <div className="rounded-3xl bg-[#14140F] text-white p-6 text-center">
               <div className="text-sm font-semibold text-white/50">Token listrik</div>

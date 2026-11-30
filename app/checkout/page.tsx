@@ -15,6 +15,8 @@ export default function CheckoutPage() {
   const [promo, setPromo] = useState("");
   const [promoMsg, setPromoMsg] = useState("");
   const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
 
   useEffect(() => {
     const current = getOrder();
@@ -42,8 +44,40 @@ export default function CheckoutPage() {
     }
   };
 
-  const pay = () => {
-    if (!pm) return;
+  const pay = async () => {
+    if (!pm || busy) return;
+    setBusy(true);
+    setErr("");
+
+    if (order.itemId) {
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            svc: order.svc,
+            itemId: order.itemId,
+            target: order.num,
+            choice: order.sub,
+            discount: disc,
+          }),
+        });
+        const json = (await response.json()) as Order & { error?: string };
+        if (!response.ok) {
+          setErr(json.error ?? "Gagal membuat pesanan.");
+          setBusy(false);
+          return;
+        }
+        setOrder({ ...json, email });
+        router.push("/bayar");
+        return;
+      } catch {
+        setErr("Gagal menghubungi server.");
+        setBusy(false);
+        return;
+      }
+    }
+
     setOrder({ ...order, pay: pm, disc, total, email, created: Date.now() });
     router.push("/bayar");
   };
@@ -161,8 +195,9 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <button className="relative btn btn-lime w-full mt-6 !py-4 text-base" onClick={pay} disabled={!pm}>
-            {pm ? `Bayar ${rp(total)} →` : "Pilih metode pembayaran"}
+          {err ? <p className="relative text-sm font-semibold text-red-400 mt-3">{err}</p> : null}
+          <button className="relative btn btn-lime w-full mt-6 !py-4 text-base" onClick={pay} disabled={!pm || busy}>
+            {busy ? "Membuat pesanan..." : pm ? `Bayar ${rp(total)} →` : "Pilih metode pembayaran"}
           </button>
           <p className="relative text-xs text-center text-white/40 mt-3">
             Dengan melanjutkan, kamu menyetujui Syarat & Ketentuan novatus.
